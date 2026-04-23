@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <title>اختبار 1: الأعداد الكبيرة والعمليات</title>
+    <style>
+        body { font-family: Tahoma, sans-serif; background: #f4f7f6; padding: 20px; }
+        .container { max-width: 700px; margin: auto; background: white; padding: 25px; border-radius: 15px; box-shadow: 0 4px 15px rgba(0,0,0,0.1); }
+        h1 { text-align: center; color: #333; }
+        .input-group { margin-bottom: 25px; padding: 15px; background: #eef2f3; border-radius: 10px; }
+        .input-group input { width: 100%; padding: 12px; box-sizing: border-box; border: 1px solid #ccc; border-radius: 5px; font-size: 16px; }
+        .q { margin-bottom: 30px; padding: 20px; border: 1px solid #eee; border-radius: 12px; background: #fafafa; }
+        /* التعديل هنا لجعل الخيارات تحت بعضها بقوة */
+        .options-container label { display: block !important; width: 100% !important; padding: 15px; margin: 10px 0 !important; border: 2px solid #ddd; border-radius: 8px; cursor: pointer; box-sizing: border-box; font-size: 16px; }
+        .options-container label:hover { background: #e8f6f3; border-color: #27ae60; }
+        .correct { background-color: #d4edda !important; border-color: #28a745 !important; }
+        .wrong { background-color: #f8d7da !important; border-color: #dc3545 !important; }
+        button { width: 100%; padding: 18px; background: #27ae60; color: white; border: none; border-radius: 8px; font-size: 20px; cursor: pointer; margin-top: 20px; }
+        #resultCard { margin-top: 30px; padding: 25px; background: #fff; border: 3px solid #27ae60; border-radius: 15px; text-align: center; display: none; }
+        .result-name { font-size: 24px; font-weight: bold; margin-bottom: 15px; }
+        .result-score { font-size: 36px; color: #27ae60; font-weight: bold; }
+    </style>
+</head>
+<body>
+<div class="container">
+    <h1>اختبار (١): الأعداد الكبيرة والعمليات</h1>
+    <div class="input-group">
+        <input type="text" id="studentName" placeholder="اكتب اسمك الثلاثي هنا...">
+    </div>
+    <div id="quiz"></div>
+    <button id="submitBtn" onclick="submitQuiz()">تسليم الاختبار</button>
+    <div id="resultCard">
+        <div class="result-name" id="displayName"></div>
+        <div class="result-score" id="displayScore"></div>
+    </div>
+</div>
+<script>
+    const questions = [
+        { q: "ما ناتج: ٧ ÷ ٧ + (٨ - ١١)² + ٣٥ ؟", options: ["أ) ٣٥", "ب) ٤٢", "ج) ٤٥", "د) ٧٥"], ans: "ج) ٤٥" },
+        { q: "قارن بين: (٤١٠ - ١)   و   (٥ × ٢ × ٤) ؟", options: ["أ) القيمة الأولى أكبر", "ب) القيمة الثانية أكبر", "ج) القيمتان متساويتان", "د) المعطيات غير كافية"], ans: "أ) القيمة الأولى أكبر" },
+        { q: "أوجد مجموع الأعداد الزوجية: (٢ + ٤ + ٦ + ... + ٢٠) ؟", options: ["أ) ١١٠", "ب) ١٢٠", "ج) ٢٠٠", "د) ٢١٠"], ans: "أ) ١١٠" },
+        { q: "إذا كان س + ٢س + ٣س + ... + ٩س = ٤٥، فما قيمة س؟", options: ["أ) ١", "ب) ٢", "ج) ٣", "د) ٤"], ans: "أ) ١" },
+        { q: "ما ناتج: ٦٨ + ٧ + ٢٥ + ١٢٢ + ٩٤ + ٦٥ ؟", options: ["أ) ٣٨١", "ب) ٤٠٠", "ج) ٤٢٠", "د) ٥٠٠"], ans: "أ) ٣٨١" },
+        { q: "أوجد مجموع: (١ + ٣ + ٥ + ... + ١٩) ؟", options: ["أ) ١٠٠", "ب) ٨١", "ج) ٩٥", "د) ٩٠"], ans: "أ) ١٠٠" },
+        { q: "ما قيمة: (١٠ + ٢٠ + ٣٠ + ٤٠ + ... + ١٠٠) ؟", options: ["أ) ٤٥٠", "ب) ٥٠٠", "ج) ٥٥٠", "د) ٦٠٠"], ans: "ج) ٥٥٠" },
+        { q: "أوجد ناتج: ١ - ٢ - ٣ - ٤ - ٥ - ٦ + ... + ١٩ ؟", options: ["أ) ١٠", "ب) ١٩", "ج) -١٩", "د) ٢٠٠"], ans: "ج) -١٩" },
+        { q: "ما قيمة: (²٢ + ²٣) ؟", options: ["أ) ١٠", "ب) ١٢", "ج) ١٣", "د) ١٤"], ans: "ج) ١٣" },
+        { q: "أوجد ناتج: (٨١ + ٨١ + ٨١ + ٨١) ؟", options: ["أ) ٨١ × ٤", "ب) ٨١ × ٨", "ج) ٨١ × ١", "د) ٨١ × ٣"], ans: "أ) ٨١ × ٤" },
+        { q: "ما ناتج: (٧٧ ÷ ٧٧) × ٧٧ × ٧ - ٧٧ ؟", options: ["أ) ٧٧", "ب) ٤٦٢", "ج) ٠", "د) ٧٧٠"], ans: "ب) ٤٦٢" },
+        { q: "ما ناتج: (٢ × ٢) ÷ ٤ - ١ ؟", options: ["أ) ٠", "ب) ١", "ج) ٢", "د) ٤"], ans: "أ) ٠" },
+        { q: "ما ناتج: (٢ × ٣) ÷ ١٢ - ²٨ ؟", options: ["أ) -٦٣", "ب) ٦٣", "ج) ٨", "د) ٣٢"], ans: "أ) -٦٣" },
+        { q: "أوجد مجموع: ٥٥ + ٦٦ + ٧٧ + ٨٨ + ٩٩ ؟", options: ["أ) ٣٨٥", "ب) ٣٩٥", "ج) ٣٧٥", "د) ٤٠٠"], ans: "أ) ٣٨٥" },
+        { q: "أوجد مجموع 2٠ حد من المتتابعة 5,5,5... ؟", options: ["أ) ٣", "ب) ٣٠", "ج) ١٥٠", "د) ١٥٠٠"], ans: "ج) ١٥٠" },
+        { q: "ما ناتج جمع أول ١٠ أعداد طبيعية؟", options: ["أ) ٥٥", "ب) ٤٥", "ج) ٥٠", "د) ٦٠"], ans: "أ) ٥٥" },
+        { q: "ما قيمة: (٥٧ + ٤٣) + (٩٤ + ٦) ؟", options: ["أ) ١٠٠", "ب) ٢٠٠", "ج) ٣٠٠", "د) ٤٠٠"], ans: "ب) ٢٠٠" },
+        { q: "قطار يمتلئ بـ ٩١ راكب، في المحطة الأولى ١، الثانية ٢، الثالثة ٣.. متى يمتلئ؟", options: ["أ) ١٣", "ب) ١٥", "ج) ١١", "د) ١٧"], ans: "أ) ١٣" },
+        { q: "ما قيمة: (²٢ + ²٣) ؟", options: ["أ) ١٠", "ب) ١٢", "ج) ١٣", "د) ١٤"], ans: "ج) ١٣" },
+        { q: "أوجد قيمة: (²١٠ - ²٩) ؟", options: ["أ) ١٨", "ب) ١٩", "ج) ٢٠", "د) ٢١"], ans: "ب) ١٩" }
+    ];
+    const quizDiv = document.getElementById('quiz');
+    questions.forEach((item, i) => { quizDiv.innerHTML += `<div class="q" id="qBox${i}"><p>س${i+1}: ${item.q}</p><div class="options-container">${item.options.map(opt => `<label><input type="radio" name="q${i}" value="${opt}"> ${opt}</label>`).join('')}</div></div>`; });
+    function submitQuiz() { const name = document.getElementById('studentName').value; if (!name) { alert("اكتب اسمك أولاً!"); return; } let score = 0; questions.forEach((item, i) => { const sel = document.querySelector(`input[name="q${i}"]:checked`); const box = document.getElementById(`qBox${i}`); if (sel) { if (sel.value === item.ans) { score++; box.classList.add('correct'); } else { box.classList.add('wrong'); } } else { box.classList.add('wrong'); } }); document.getElementById('resultCard').style.display = "block"; document.getElementById('displayName').innerText = "الطالب: " + name; document.getElementById('displayScore').innerText = "الدرجة: " + score + " / " + questions.length; document.getElementById('submitBtn').disabled = true; document.getElementById('studentName').disabled = true; document.querySelectorAll('input').forEach(r => r.disabled = true); }
+</script>
+</body>
+</html>
